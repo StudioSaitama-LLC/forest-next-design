@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>北こぶしの森｜ネクストの設計（検討MTG資料 2026-12-02）</title>
+<style>
+  :root { --ink:#111; --sub:#555; --line:#d9d9d9; --soft:#f5f5f3; --accent:#2f5d3a; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin:0; background:#fff; color:var(--ink);
+    font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,sans-serif;
+    line-height:1.65; font-feature-settings:"palt"; }
+  .deck { max-width:1160px; margin:0 auto; padding:20px 16px 80px; }
+  .slide { position:relative; border:1px solid var(--line); border-radius:6px; background:#fff;
+    margin:0 0 22px; padding:clamp(22px,4.2vw,56px) clamp(18px,4.6vw,64px) clamp(26px,4vw,52px);
+    aspect-ratio:16/9; display:flex; flex-direction:column; }
+  .kicker { display:flex; justify-content:space-between; gap:12px; font-size:clamp(11px,1.2vw,14px);
+    color:var(--sub); letter-spacing:.06em; margin-bottom:clamp(10px,1.6vw,20px); }
+  .kicker b { color:var(--accent); font-weight:700; }
+  h1 { font-size:clamp(30px,5vw,60px); line-height:1.25; margin:0 0 .4em; letter-spacing:.01em; }
+  h2 { font-size:clamp(21px,3.1vw,38px); line-height:1.38; margin:0 0 clamp(14px,2.2vw,28px); font-weight:700; }
+  h3 { font-size:clamp(13px,1.35vw,16px); margin:0 0 6px; color:var(--accent); letter-spacing:.04em; }
+  p, li, td, th { font-size:clamp(14px,1.55vw,19px); }
+  p { margin:0 0 .7em; }
+  ul, ol { margin:0; padding-left:1.25em; }
+  li { margin:0 0 .35em; }
+  .sub { color:var(--sub); }
+  .small, .small li, .small td, .small th, .small p { font-size:clamp(12.5px,1.25vw,15.5px); }
+  .body { flex:1; display:flex; flex-direction:column; justify-content:center; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:clamp(16px,3vw,44px); align-items:start; }
+  .cols.c3 { grid-template-columns:repeat(3,1fr); }
+  .cols.wide-l { grid-template-columns:1.25fr 1fr; }
+  .box { background:var(--soft); border-radius:6px; padding:clamp(12px,1.8vw,22px); }
+  .box.line { background:#fff; border:1px solid var(--line); }
+  .big { font-size:clamp(17px,2.1vw,26px); font-weight:700; line-height:1.5; }
+  .num { display:inline-block; min-width:1.7em; font-weight:700; color:var(--accent); }
+  .ask { margin-top:clamp(12px,1.8vw,22px); border-left:4px solid var(--accent); padding:4px 0 4px 14px; }
+  .ask h3 { margin-bottom:2px; }
+  .ask p, .ask li { margin-bottom:.2em; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { text-align:left; vertical-align:top; padding:7px 10px; border-bottom:1px solid var(--line); }
+  th { font-weight:700; color:var(--sub); font-size:clamp(12px,1.15vw,14px); letter-spacing:.04em; white-space:nowrap; }
+  td.r, th.r { text-align:right; white-space:nowrap; }
+  tr.total td { border-top:2px solid var(--ink); border-bottom:none; font-weight:700; }
+  .tag { display:inline-block; font-size:.78em; border:1px solid var(--ink); border-radius:3px; padding:0 6px; margin-right:6px; white-space:nowrap; }
+  .tag.g { border-color:var(--accent); color:var(--accent); }
+  .tl { display:grid; grid-template-columns:repeat(7,1fr); gap:0; margin:6px 0 4px; }
+  .tl div { border-top:3px solid var(--ink); padding:10px 10px 0 0; position:relative; }
+  .tl div::before { content:""; position:absolute; top:-8px; left:0; width:13px; height:13px; border-radius:50%; background:#fff; border:3px solid var(--ink); }
+  .tl div.me { border-top-color:var(--accent); }
+  .tl div.me::before { background:var(--accent); border-color:var(--accent); }
+  .tl b { display:block; font-size:clamp(13px,1.5vw,18px); }
+  .tl span { display:block; font-size:clamp(12px,1.2vw,15px); color:var(--sub); line-height:1.5; }
+  .cover { justify-content:center; }
+  .cover .meta { color:var(--sub); font-size:clamp(13px,1.4vw,17px); margin-top:1.6em; }
+  input[type=number] { font:inherit; width:4.6em; padding:3px 6px; border:1px solid #bbb; border-radius:4px; text-align:right; background:#fff; color:var(--ink); }
+  input[type=checkbox] { width:18px; height:18px; accent-color:var(--accent); vertical-align:middle; }
+  .result { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:14px; }
+  .result .box b { display:block; font-size:clamp(17px,2vw,25px); line-height:1.3; white-space:nowrap; }
+  .note { font-size:clamp(11.5px,1.1vw,13.5px); color:var(--sub); margin-top:10px; }
+  @media (max-width:760px) {
+    .slide { aspect-ratio:auto; }
+    .cols, .cols.c3, .cols.wide-l, .result { grid-template-columns:1fr; }
+    .tl { grid-template-columns:1fr; }
+    .tl div { border-top:none; border-left:3px solid var(--ink); padding:0 0 14px 16px; }
+    .tl div.me { border-left-color:var(--accent); }
+    .tl div::before { top:2px; left:-8px; }
+    .scroll { overflow-x:auto; }
+    .scroll table { min-width:640px; }
+  }
+  @media print {
+    @page { size:297mm 167mm; margin:0; }
+    .deck { max-width:none; padding:0; }
+    .slide { border:none; border-radius:0; margin:0; width:297mm; height:167mm; aspect-ratio:auto; page-break-after:always; padding:14mm 18mm; }
+    .slide.tight { padding:8mm 16mm; }
+    .slide.tight h2 { font-size:22px; margin-bottom:6px; }
+    .slide.tight .kicker { margin-bottom:6px; }
+    .slide.tight td, .slide.tight th { padding:2px 10px; font-size:12px; }
+    .slide.tight input[type=number] { padding:1px 6px; }
+    .slide.tight p { margin:6px 0 0 !important; font-size:12px; }
+    .slide.tight .result { margin-top:8px; }
+    .slide.tight .result .box { padding:6px 12px; }
+    .slide.tight .result .box b { font-size:19px; }
+    .slide.tight .note { font-size:10.5px; }
+  }
+
+  .deck { counter-reset:s; }
+  .slide { counter-increment:s; }
+  .kicker .n::after { content:counter(s); }
+  .ap .kicker b { color:var(--sub); }
+  .ap { background:#fcfcfb; }
+  .ov { border-top:2px solid var(--ink); }
+  .ov .row { display:grid; grid-template-columns:1.25fr 2.9fr 1.5fr .95fr; gap:14px; padding:8px 0; border-bottom:1px solid var(--line); align-items:start; }
+  .ov .row.h { font-size:clamp(11.5px,1.1vw,13.5px); color:var(--sub); font-weight:700; letter-spacing:.04em; padding:6px 0; }
+  .ov .row.sum { border-bottom:none; border-top:2px solid var(--ink); font-weight:700; }
+  .ov .nm { font-weight:700; font-size:clamp(14px,1.45vw,18px); }
+  .ov .nm i { font-style:normal; color:var(--accent); margin-right:.5em; }
+  .ov ul { padding:0; list-style:none; }
+  .ov li { display:inline; }
+  .ov li + li::before { content:"／"; color:#aaa; margin:0 .35em; }
+  .ov li, .ov .t { font-size:clamp(12.5px,1.2vw,15px); margin-bottom:.15em; line-height:1.5; }
+  .ov .t { color:var(--sub); }
+  .ef b { font-size:clamp(14px,1.45vw,18px); white-space:nowrap; }
+  .bar { height:8px; background:#e6e6e2; border-radius:4px; margin-top:6px; position:relative; }
+  .bar span { position:absolute; top:0; bottom:0; background:var(--accent); border-radius:4px; }
+  .bar span.lo { opacity:.35; }
+  .eff { text-align:left; }
+  .eff .v { font-size:clamp(26px,3.6vw,46px); font-weight:700; line-height:1.15; white-space:nowrap; }
+  .eff .u { font-size:.45em; font-weight:500; margin-left:.25em; }
+  .eff dl { margin:12px 0 0; display:grid; grid-template-columns:auto 1fr; gap:4px 12px; }
+  .eff dt { color:var(--sub); font-size:clamp(12px,1.15vw,14px); white-space:nowrap; }
+  .eff dd { margin:0; font-size:clamp(12.5px,1.25vw,15.5px); }
+  .pts { font-size:clamp(15px,1.75vw,22px); }
+  .pts li { font-size:inherit; margin-bottom:.55em; line-height:1.55; }
+  .divider { justify-content:center; background:var(--soft); }
+  @media (max-width:760px) {
+    .ov .row { grid-template-columns:1fr; gap:4px; padding:12px 0; }
+    .ov .row.h { display:none; }
+    .ef b::after { content:" 人日"; font-size:.75em; font-weight:500; }
+    .ov ul { padding-left:1.1em; list-style:disc; }
+    .ov li { display:list-item; }
+    .ov li + li::before { content:none; }
+  }
+  @media print { .ap { background:#fff; } .ov .row { padding:3px 0; } .ov .row.h { padding:2px 0; } .bar { height:6px; margin-top:3px; } .ov li, .ov .t { font-size:12px; } .ov .nm, .ef b { font-size:14px; } }
+</style>
+</head>
+<body>
+<main class="deck">
+
+<section class="slide cover">
+  <div class="kicker"><span><b>北こぶしの森</b>　検討MTG資料</span><span>2026-12-02</span></div>
+  <h1>ネクストの設計</h1>
+  <p class="big">検討スコープの全体像。領域・論点・大まかな工数</p>
+  <p class="meta">古谷さんとの目線合わせ用。数字はすべて仮置きで、この場で直す前提。詳細は後半の Appendix</p>
+</section>
+
+<section class="slide">
+  <div class="kicker"><span><b>00</b>　今日のゴール</span><span class="n"></span></div>
+  <h2>今日は、検討スコープの全体がどれくらいかを揃える</h2>
+  <div class="body">
+    <ol class="big" style="list-style:none;padding:0">
+      <li><span class="num">1</span>領域に過不足がないか</li>
+      <li><span class="num">2</span>各領域の論点は何か</li>
+      <li><span class="num">3</span>それぞれ、大まかにどれくらいの工数か</li>
+    </ol>
+    <p class="sub" style="margin-top:1.2em">受ける範囲と見積もりは、この全体像が揃ってから決める。タスク・工数・費用の詳細は Appendix。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker"><span><b>01</b>　現在地</span><span class="n"></span></div>
+  <h2>建築は武田事務所が自走する。こちらの節目は「1月末」と「2月末」</h2>
+  <div class="body">
+    <div class="tl">
+      <div><b>12月</b><span>武田事務所が基本計画（建物のスケッチ）を作る</span></div>
+      <div><b>1月中旬</b><span>配置3案の比較。建築とランドスケープのすり合わせ</span></div>
+      <div class="me"><b>1/29（金・仮）</b><span>北こぶしへ建築案をプレゼン</span></div>
+      <div class="me"><b>2月末</b><span>建築案のまとめと同時に、イラスト完成</span></div>
+      <div><b>2027年 春〜夏前</b><span>森林組合が伐採。エリアは決定済み</span></div>
+      <div><b>2027年10月頃</b><span>基礎工事。屋根をかけて冬も工事</span></div>
+      <div><b>2028年 春</b><span>建物完成。5〜6月オープン希望（年は要確認）</span></div>
+    </div>
+    <div class="ask" style="margin-top:22px"><p>ラウンジを建てる部分は建築側が主体で進む。こちらが持つのは、絵・説明資料・森と広場の中身。</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker"><span><b>02</b>　いまのスコープの残り</span><span class="n"></span></div>
+  <h2>確定している仕事は3つ。絵、説明資料、LP</h2>
+  <div class="body">
+    <div class="cols c3">
+      <div class="box">
+        <h3>絵（2月末）</h3>
+        <ul class="small">
+          <li>ラウンジが中心。普通の人が行きたくなる</li>
+          <li>完成形にしない。試行錯誤の途中だと伝わる</li>
+          <li>建築案の建物イメージを待って埋め込む</li>
+          <li>遠藤さんへの予定共有が要る</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>説明資料（現行スコープ内）</h3>
+        <ul class="small">
+          <li>背景を知らないスタッフに、森の役目とこれからを説明できる</li>
+          <li>横1枚。絵を組み替えた書類寄りの体裁</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>LP（追加見積もり）</h3>
+        <ul class="small">
+          <li>完成した絵を縦スクロールのLP 1枚に</li>
+          <li>30万円前後（仮）</li>
+        </ul>
+      </div>
+    </div>
+    <p class="sub small" style="margin-top:14px">ここから先が、かつてフェーズ2と呼んでいた範囲。前提が変わったので組み直す。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker"><span><b>03</b>　全体像</span><span class="n"></span></div>
+  <h2>検討の箱は6つと横断の進行1つ。全部で57〜86人日</h2>
+  <div class="body"><div class="ov"><div class="row h"><div>領域</div><div>主な論点</div><div>工数の目安（人日）</div><div>時期</div></div><div class="row"><div class="nm"><i>A</i>森の植生</div><div><ul><li>伐採後、どんな森にするか</li><li>試験的な植え方をやるか</li><li>鹿対策と費用を誰が持つか</li></ul></div><div class="ef"><b>13〜20</b><div class="bar"><span class="lo" style="left:0;width:100%"></span><span style="left:0;width:65%"></span></div></div><div class="t">伐採は2027年 春〜夏前</div></div><div class="row"><div class="nm"><i>B</i>ラウンジ周辺のランドスケープ</div><div><ul><li>広場→参道→ラウンジの植生デザイン</li><li>高野LPとの役割分担</li><li>ラウンジの位置で前提が変わる</li></ul></div><div class="ef"><b>11〜17</b><div class="bar"><span class="lo" style="left:0;width:85%"></span><span style="left:0;width:55%"></span></div></div><div class="t">基本設計と並走</div></div><div class="row"><div class="nm"><i>C</i>安全と各種調整</div><div><ul><li>柵を引くか。どこまでか</li><li>費用と景観の落としどころ</li><li>草木研で受けるか</li></ul></div><div class="ef"><b>11〜15</b><div class="bar"><span class="lo" style="left:0;width:75%"></span><span style="left:0;width:55%"></span></div></div><div class="t">基本設計の前に方針</div></div><div class="row"><div class="nm"><i>D</i>広場の体験設計</div><div><ul><li>どの大きさでやるか（祭り1回〜芸術祭）</li><li>いつから。誰が運営するか</li><li>広場にどこまで手を入れるか</li></ul></div><div class="ef"><b>8〜12</b><div class="bar"><span class="lo" style="left:0;width:60%"></span><span style="left:0;width:40%"></span></div></div><div class="t">未定（構想まで）</div></div><div class="row"><div class="nm"><i>E</i>フード・提供物・内装</div><div><ul><li>今回は対象外</li><li>建築に効く与件だけ先に渡す</li></ul></div><div class="ef"><b>1〜2</b><div class="bar"><span class="lo" style="left:0;width:10%"></span><span style="left:0;width:5%"></span></div></div><div class="t">ラウンジ完成後</div></div><div class="row"><div class="nm"><i>F</i>コミュニケーション</div><div><ul><li>開業までの発信の順番</li><li>地元への伝え方</li></ul></div><div class="ef"><b>3〜5</b><div class="bar"><span class="lo" style="left:0;width:25%"></span><span style="left:0;width:15%"></span></div></div><div class="t">開業の1年前から</div></div><div class="row"><div class="nm"><i>G</i>進行（横断）</div><div><ul><li>建築チーム・北こぶしとの定例</li><li>2月半ば以降の体制</li></ul></div><div class="ef"><b>10〜15</b><div class="bar"><span class="lo" style="left:0;width:75%"></span><span style="left:0;width:50%"></span></div></div><div class="t">通期</div></div><div class="row sum"><div class="nm">合計</div><div class="t">全領域をやる場合。旅費・実費・外注は別</div><div class="ef"><b>57〜86</b></div><div></div></div></div></div>
+</section>
+
+<section class="slide">
+  <div class="kicker"><span><b>03</b>　全体の大きさ</span><span class="n"></span></div>
+  <h2>当初のフェーズ2は、いまの領域Aひとつ分。B以降は当時入っていなかった</h2>
+  <div class="body">
+    <div class="cols c3">
+      <div class="box eff"><h3>すぐ要る（A・B・C・G）</h3><div class="v">45〜67<span class="u">人日</span></div><p class="small sub" style="margin-top:8px">伐採と基本設計の時期に間に合わせる範囲</p></div>
+      <div class="box eff"><h3>構想だけ先に（D・F）</h3><div class="v">11〜17<span class="u">人日</span></div><p class="small sub" style="margin-top:8px">北こぶしと未協議。出し方から決める</p></div>
+      <div class="box eff"><h3>後で（E）</h3><div class="v">1〜2<span class="u">人日</span></div><p class="small sub" style="margin-top:8px">建築向けの与件メモだけ</p></div>
+    </div>
+    <ul class="small" style="margin-top:16px">
+      <li>当初の見積もり：フェーズ2（森の実行計画）425〜475万円、フェーズ3（体験・フード）85万円</li>
+      <li>いま：主役は建築。森には費用をかけたくない意向。安全・広場・ランドスケープ・PRの論点が増えた</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker"><span><b>A</b>　森の植生</span><span class="n"></span></div>
+  <h2>伐採は森林組合がやる。こちらの仕事は「切った後」を決めること</h2>
+  <div class="body">
+    <div class="cols wide-l">
+      <div>
+        <h3>論点</h3>
+        <ul class="pts"><li>伐採後、どんな森にするか（皆伐地は天然更新、奥で広葉樹を試す）</li><li>森林組合・知床財団と、試験的な植え方をやるか</li><li>鹿対策をどこまでやるか。費用は誰が持つか</li><li>景観のために残す帯、伐採でできる作業道の使い道</li></ul>
+      </div>
+      <div class="box eff">
+        <h3>工数の目安</h3>
+        <div class="v">13〜20<span class="u">人日</span></div>
+        <dl><dt>時期</dt><dd>伐採は2027年 春〜夏前</dd><dt>主体</dt><dd>草木研（組合・財団と）</dd></dl>
+      </div>
+    </div>
+    <div class="ask"><h3>揃えたいこと</h3><p>最小案（組合の植林に樹種を指定するだけ）で止めるか、試験区まで提案するか。</p></div>
+  </div>
+</section>
+<section class="slide">
+  <div class="kicker"><span><b>B</b>　ラウンジ周辺のランドスケープ</span><span class="n"></span></div>
+  <h2>建築の基本設計が始まる前に、高野LPとの役割分担を決める</h2>
+  <div class="body">
+    <div class="cols wide-l">
+      <div>
+        <h3>論点</h3>
+        <ul class="pts"><li>広場→参道→ラウンジ周辺を、どんな植生のデザインにするか</li><li>高野LPと草木研の線引き。発注者は誰か</li><li>ラウンジの位置（入口寄り・中腹・奥）が決まらないと進まない</li></ul>
+      </div>
+      <div class="box eff">
+        <h3>工数の目安</h3>
+        <div class="v">11〜17<span class="u">人日</span></div>
+        <dl><dt>時期</dt><dd>基本設計と並走（1/29の後〜）</dd><dt>主体</dt><dd>高野LP＋草木研</dd></dl>
+      </div>
+    </div>
+    <div class="ask"><h3>揃えたいこと</h3><p>草木研はコンセプトと樹種まで、設計は高野LP、という分け方でよいか。</p></div>
+  </div>
+</section>
+<section class="slide">
+  <div class="kicker"><span><b>C</b>　安全と各種調整</span><span class="n"></span></div>
+  <h2>「柵なし」は通りにくい。現実的な落としどころを先に用意する</h2>
+  <div class="body">
+    <div class="cols wide-l">
+      <div>
+        <h3>論点</h3>
+        <ul class="pts"><li>どの程度の安全を担保すべきか（予定地はゾーン4の見解）</li><li>柵を引くなら、どの範囲に、いくらで</li><li>景観に配慮した作り方</li><li>柵を引かない区間の運用（レクチャー、スプレー、ツアー制）</li></ul>
+      </div>
+      <div class="box eff">
+        <h3>工数の目安</h3>
+        <div class="v">11〜15<span class="u">人日</span></div>
+        <dl><dt>時期</dt><dd>基本設計の前に方針</dd><dt>主体</dt><dd>未定</dd></dl>
+      </div>
+    </div>
+    <div class="ask"><h3>揃えたいこと</h3><p>草木研で受けるか。受けるなら方針の整理までで、設計・施工は専門業者か。</p></div>
+  </div>
+</section>
+<section class="slide">
+  <div class="kicker"><span><b>D</b>　広場の体験設計</span><span class="n"></span></div>
+  <h2>いちばん曖昧な箱。まず「大きさ」を3つから選ぶ</h2>
+  <div class="body">
+    <div class="cols c3">
+      <div class="box line"><h3>小</h3><p class="big">1回きりの祭り</p><p class="small">建設中（2027年内）に、熊への感謝を表す祭りを1回。「供養」という言葉は使わない。</p></div>
+      <div class="box line"><h3>中</h3><p class="big">常設＋プログラム</p><p class="small">常設のコンテンツと、知床で自然を本気で考えるプログラム。</p></div>
+      <div class="box line"><h3>大</h3><p class="big">自然の芸術祭</p><p class="small">音楽フェスより芸術祭に近い。作家・演者の調整が大きく増える。</p></div>
+    </div>
+    <div class="cols wide-l small" style="margin-top:16px">
+      <div>
+        <h3>論点</h3>
+        <ul>
+          <li>いつから始めるか。誰が運営するか</li>
+          <li>原っぱの広場に、どこまで手を入れるか</li>
+          <li>全員を森に入れるか（ツアー制、人数限定）</li>
+        </ul>
+      </div>
+      <div><h3>工数の目安</h3><p><b>8〜12人日</b>（構想を企画書にするまで）。実施は別。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker"><span><b>D</b>　草木研として何をしたいか</span><span class="n"></span></div>
+  <h2>森のデザインに加えて、人が文化として関わる「表現の場」にしたい</h2>
+  <div class="body">
+    <ul class="pts">
+      <li>自然の側に立った、ポストヒューマン的な舞台・音楽・芸術の場所にする</li>
+      <li>「人と熊の境界」「熊の目線で森をつくる」を、表現でも体験できるようにする</li>
+      <li>この大きさでは、北こぶしと何も話していない。現時点は空中戦</li>
+    </ul>
+    <div class="ask"><h3>揃えたいこと</h3><p>草木研の意思として、どの大きさを取りにいくか。北こぶしへいつ切り出すか。</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker"><span><b>E</b>　フード・提供物・内装</span><span class="n"></span></div>
+  <h2>今回は見積もらない。建築に効く条件だけ先に渡す</h2>
+  <div class="body">
+    <div class="cols wide-l">
+      <div>
+        <h3>論点</h3>
+        <ul class="pts"><li>ラウンジで何を出すか。参加者の体験をどうするか</li><li>内装まで中長期でつながる</li><li>基本設計を左右する与件（厨房の規模、提供の形式）だけ先に要る</li></ul>
+      </div>
+      <div class="box eff">
+        <h3>工数の目安</h3>
+        <div class="v">1〜2<span class="u">人日</span></div>
+        <dl><dt>時期</dt><dd>ラウンジ完成後</dd><dt>主体</dt><dd>草木研</dd></dl>
+      </div>
+    </div>
+    <div class="ask"><h3>揃えたいこと</h3><p>今回のスコープから外してよいか。</p></div>
+  </div>
+</section>
+<section class="slide">
+  <div class="kicker"><span><b>F</b>　コミュニケーション</span><span class="n"></span></div>
+  <h2>開業までの発信の順番だけ、今のうちに描いておく</h2>
+  <div class="body">
+    <div class="cols wide-l">
+      <div>
+        <h3>論点</h3>
+        <ul class="pts"><li>開業に向けて、何をどの順で出すか（絵 → LP → 伐採と植樹 → 着工 → 開業）</li><li>地元から「見せかけ」と受け取られない伝え方</li><li>実施（リリース、メディア対応）は誰がやるか</li></ul>
+      </div>
+      <div class="box eff">
+        <h3>工数の目安</h3>
+        <div class="v">3〜5<span class="u">人日</span></div>
+        <dl><dt>時期</dt><dd>開業の1年前から</dd><dt>主体</dt><dd>未定</dd></dl>
+      </div>
+    </div>
+    <div class="ask"><h3>揃えたいこと</h3><p>論点として持つだけにするか、ロードマップまで作るか。</p></div>
+  </div>
+</section>
+<section class="slide">
+  <div class="kicker"><span><b>G</b>　進行（横断）</span><span class="n"></span></div>
+  <h2>設計の10ヶ月、建築チームと北こぶしの間を誰がつなぐかを決める</h2>
+  <div class="body">
+    <div class="cols wide-l">
+      <div>
+        <h3>論点</h3>
+        <ul class="pts"><li>建築チーム・北こぶし・高野LPとの定例と情報共有</li><li>領域A〜Fを束ねる役</li><li>2月半ば以降の体制と窓口</li></ul>
+      </div>
+      <div class="box eff">
+        <h3>工数の目安</h3>
+        <div class="v">10〜15<span class="u">人日</span></div>
+        <dl><dt>時期</dt><dd>通期（月1〜1.5日）</dd><dt>主体</dt><dd>草木研</dd></dl>
+      </div>
+    </div>
+    <div class="ask"><h3>揃えたいこと</h3><p>窓口を誰が持つか。月額の伴走として出すか。</p></div>
+  </div>
+</section>
+<section class="slide">
+  <div class="kicker"><span><b>04</b>　検討漏れの候補</span><span class="n"></span></div>
+  <h2>どの箱にも入っていない論点が9つある</h2>
+  <div class="body small">
+    <div class="cols c3">
+      <ul>
+        <li><b>森の名前</b><br>絵とLPに要る。未決</li>
+        <li><b>用途・位置・分散の是非</b><br>入口寄り・中腹・奥。離れを作るか</li>
+        <li><b>運営の形</b><br>ツアー制、日帰り12人限定の案。案内役は誰か</li>
+      </ul>
+      <ul>
+        <li><b>冬</b><br>奥は除雪できない前提</li>
+        <li><b>デンプン工場跡地</b><br>いまは保留。北こぶしにとって大事な場所</li>
+        <li><b>工房・滞在制作・ライブラリー</b><br>作家の工房、1ヶ月滞在の小屋、小さな博物館</li>
+      </ul>
+      <ul>
+        <li><b>生物多様性のモニタリング</b><br>当初のフェーズ2にあった。やるか、外すか</li>
+        <li><b>2月半ば以降の進行体制</b><br>誰が窓口を持つか</li>
+        <li><b>煎本孝氏へのヒアリング</b><br>クマ送り研究。祭りの裏づけ。未実施</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker"><span><b>05</b>　まとめ</span><span class="n"></span></div>
+  <h2>今日揃えることと、すぐ動くこと</h2>
+  <div class="body">
+    <div class="cols">
+      <div>
+        <h3>今日揃える</h3>
+        <ol>
+          <li>領域 A〜G に過不足がないか</li>
+          <li>各領域の論点と、大まかな工数</li>
+          <li>受ける・提案する・見送るの仕分け</li>
+          <li>広場の「大きさ」</li>
+          <li>見積もりをいつ、どの単位で出すか</li>
+        </ol>
+      </div>
+      <div class="box">
+        <h3>すぐ動く</h3>
+        <ul>
+          <li>遠藤さんへ新しい予定を共有（2月末完成、1月末に建物イメージ）</li>
+          <li>高野LPへ近況を返信</li>
+          <li>北こぶしへ財団ヒアリングの内容を共有し、財団担当者とつなぐ</li>
+          <li>最新ゾーニングを確認</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide divider">
+  <div class="kicker"><span><b>Appendix</b></span><span class="n"></span></div>
+  <h1 style="font-size:clamp(26px,4vw,48px)">Appendix</h1>
+  <p class="big" style="font-weight:500">詳細。タスク・工数・費用・前提</p>
+  <ul class="sub" style="margin-top:1em">
+    <li>A-1〜3　いまのスコープの詳細（絵・説明資料・LP）</li>
+    <li>A-4〜10　領域ごとのタスクと工数</li>
+    <li>A-11〜13　費用（電卓、含まれない費用、見積もりの出し方）</li>
+  </ul>
+</section>
+
+<section class="slide ap">
+  <div class="kicker"><span><b>A-1</b>　絵の要件</span><span class="n"></span></div>
+  <h2>絵は急がない。建築案を待って2月末に仕上げる。要件は2つ</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="box">
+        <h3>要件 1</h3>
+        <p class="big">ラウンジが絵の中心</p>
+        <p>自然好きの一部ではなく、普通の人が「怖いけど行ってみたい」と思える安心感を出す。建物の形が分かり、中でゆっくりできると伝わるように。</p>
+      </div>
+      <div class="box">
+        <h3>要件 2</h3>
+        <p class="big">完成予想図にしない</p>
+        <p>みんなで作り、直し続ける森。理想を目指して試行錯誤している途中だと絵から伝わるようにする。</p>
+      </div>
+    </div>
+    <div class="cols small" style="margin-top:16px">
+      <div>
+        <h3>細部の注文（描き方は別途）</h3>
+        <ul>
+          <li>痕跡・足跡・爪痕を手前にも出す。人と熊の線をきれいに分けすぎない</li>
+          <li>デンプン工場跡にスポットを当てる（動物が使う場所として描く案）</li>
+          <li>ラウンジは今の絵だと圧縮しすぎ。伸ばす</li>
+          <li>泥浴び、大鷲、シャケなど、楽しげな要素を増やす</li>
+        </ul>
+      </div>
+      <div>
+        <h3>次の動き</h3>
+        <ul>
+          <li>遠藤さんへ共有：2月末完成／1月末に建物のイメージを渡す</li>
+          <li>それまでに進められる部分（建物以外）の指示を整理</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide ap">
+  <div class="kicker"><span><b>A-2</b>　説明資料</span><span class="n"></span></div>
+  <h2>背景を知らない従業員が、森の役目を自分の言葉で説明できる資料を作る</h2>
+  <div class="body">
+    <div><table>
+      <tr><th>誰に</th><td>北こぶしのスタッフと関係者。構想の経緯を知らない、ごく普通の人</td></tr>
+      <tr><th>何を</th><td>この森の役目は何か。これからどうしていくのか</td></tr>
+      <tr><th>形</th><td>横1枚。縦長イラストはワクワク用、こちらは文脈を丁寧に伝える用。絵を組み替えた、少し書類寄りの体裁</td></tr>
+      <tr><th>使われ方</th><td>北こぶしがこれを下敷きに、社内へ説明する</td></tr>
+      <tr><th>扱い</th><td>現行スコープ内で対応（追加見積もりなし）</td></tr>
+      <tr><th>時期</th><td>納期の指定はない。イラストと同時の2月末（案）</td></tr>
+    </table></div>
+    <div class="ask"><h3>決めたいこと</h3><p>納期を2月末に揃えるか。1/29の建築案プレゼンで素案を見せるか。</p></div>
+  </div>
+</section>
+
+<section class="slide ap">
+  <div class="kicker"><span><b>A-3</b>　LP</span><span class="n"></span></div>
+  <h2>完成した絵を縦スクロールのLP 1枚にする。30万円前後で見積もりに入れる</h2>
+  <div class="body">
+    <div class="cols wide-l">
+      <div>
+        <ul>
+          <li>スマホで縦に進むと、海から森の奥へ場面が変わる</li>
+          <li>雲で場面を切り替え、各所に短い説明を出す</li>
+          <li>北こぶしの本サイトに載せる前提で、コードを渡す</li>
+          <li>祭りの場面などを動かす案は任意の追加</li>
+          <li>北こぶしには「LP化を考えている」とだけ伝えてある。金額は未提示</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>見積もり（仮）</h3>
+        <p class="big">30万円前後</p>
+        <p class="small sub">構成と文言／実装／スマホ調整／引き渡し。絵の分解（レイヤー分け）を遠藤さんに頼む費用は別途確認。</p>
+      </div>
+    </div>
+    <div class="ask"><h3>決めたいこと</h3><p>金額。実装の担当。提示の時期（1/29に出すか、絵の完成後か）。</p></div>
+  </div>
+</section>
+
+<section class="slide ap">
+  <div class="kicker"><span><b>A-4</b>　当初のフェーズ2との違い</span><span class="n"></span></div>
+  <h2>当初の見積もりは前提が変わった。同じ箱では出せないので組み直す</h2>
+  <div class="body">
+    <div class="cols">
+      <div class="box line">
+        <h3>当初のフェーズ2（2月時点）</h3>
+        <ul>
+          <li>主役は森の実行計画</li>
+          <li>植生リスト、数カ年の管理計画、苗の手配、初年度の実施</li>
+          <li>3〜4ヶ月／425〜475万円</li>
+          <li>フェーズ3（体験・フード）は別に85万円</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>いま</h3>
+        <ul>
+          <li>主役は建築（ラウンジ）。予算も建物に寄せたい</li>
+          <li>森には、できるだけ費用をかけない</li>
+          <li>伐採は森林組合が行う（木材を渡す側なので持ち出しにならない）</li>
+          <li>増えた論点：安全（ゾーン4・電気柵）、広場の使い方、ラウンジ周辺のランドスケープ、PR</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ask"><p>旧フェーズ2の中身は、いまの領域A（植生）にほぼ収まる。B以降は当時の見積もりに入っていない。</p></div>
+  </div>
+</section>
+
+<section class="slide ap">
+  <div class="kicker"><span><b>A-5</b>　領域A 森の植生</span><span class="n"></span></div>
+  <h2>伐採は森林組合がやる。こちらの仕事は「切った後」を決めること</h2>
+  <div class="body">
+    <div class="cols wide-l small">
+      <div>
+        <h3>タスクと工数（仮・人日）</h3>
+        <table>
+          <tr><td>組合と伐採計画のすり合わせ（残す帯、作業道、建築用地）</td><td class="r">2〜3</td></tr>
+          <tr><td>伐採後の方針と区画図（皆伐地は天然更新、奥で広葉樹を試す）</td><td class="r">3〜5</td></tr>
+          <tr><td>鹿対策つき試験植栽の設計（小さな区画で試す）</td><td class="r">3〜4</td></tr>
+          <tr><td>知床財団・専門家との知見の連携</td><td class="r">2〜3</td></tr>
+          <tr><td>初年度の実施の立ち会いと記録</td><td class="r">3〜5</td></tr>
+          <tr class="total"><td>小計</td><td class="r">13〜20</td></tr>
+        </table>
+        <p class="note">苗代・作業の人件費・鹿よけの資材は実費で別。</p>
+      </div>
+      <div class="box">
+        <h3>前提</h3>
+        <ul>
+          <li>人工林は弱っており、皆伐して木材にする。景観のために帯で残すことはできる見込み</li>
+          <li>伐採後は組合が植林する見込みで、樹種は指定の余地がある</li>
+          <li>伐採でトラックの入る作業道ができる。後の動線に使えるかは未確認</li>
+          <li>広葉樹は鹿に食べられる。財団は柵の中で2.5〜3mまで育て、幹にネットを巻いてから外へ出している</li>
+          <li>財団は協力に前向きだが、担当は3名で余力は小さい</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ask"><h3>決めたいこと</h3><p>最小案（組合の植林に樹種を指定するだけ）で止めるか、試験区まで提案するか。</p></div>
+  </div>
+</section>
+
+<section class="slide ap">
+  <div class="kicker"><span><b>A-6</b>　領域B ラウンジ周辺のランドスケープ</span><span class="n"></span></div>
+  <h2>建築の基本設計が始まる前に、高野LPとの役割分担を決める</h2>
+  <div class="body">
+    <div class="cols wide-l small">
+      <div>
+        <h3>タスクと工数（仮・人日）</h3>
+        <table>
+          <tr><td>建築案を受けた外構・植栽の与件整理（1/29以降）</td><td class="r">2〜3</td></tr>
+          <tr><td>高野LPとの役割と契約の整理</td><td class="r">1〜2</td></tr>
+          <tr><td>広場・参道・ラウンジ周辺の植栽コンセプトと樹種リスト</td><td class="r">4〜6</td></tr>
+          <tr><td>設計打合せへの同席（基本設計の約3ヶ月）</td><td class="r">4〜6</td></tr>
+          <tr class="total"><td>小計</td><td class="r">11〜17</td></tr>
+        </table>
+        <p class="note">高野LPの設計料は別。</p>
+      </div>
+      <div class="box">
+        <h3>前提</h3>
+        <ul>
+          <li>武田事務所はランドスケープ設計をしない</li>
+          <li>高野ランドスケープには継続参画を依頼済み（10/2）。11/30に近況の問い合わせが来ている</li>
+          <li>対象は、広場から参道を通ってラウンジ周辺まで</li>
+          <li>ラウンジの位置（入口寄り・中腹・奥）は未決。武田事務所が配置案を比較する</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ask"><h3>決めたいこと</h3><p>高野LPと草木研の線引き。高野LPの発注者は北こぶし直か、草木研経由か。</p></div>
+  </div>
+</section>
+
+<section class="slide ap">
+  <div class="kicker"><span><b>A-7</b>　領域C 安全と各種調整</span><span class="n"></span></div>
+  <h2>「柵なし」は通りにくい。現実的な落としどころを先に用意する</h2>
+  <div class="body">
+    <div class="cols wide-l small">
+      <div>
+        <h3>タスクと工数（仮・人日）</h3>
+        <table>
+          <tr><td>最新ゾーニングの確認（行政）</td><td class="r">1</td></tr>
+          <tr><td>追加ヒアリング（財団、ヒグマの専門家、柵の業者）</td><td class="r">3〜4</td></tr>
+          <tr><td>柵ラインの案と概算。景観に配慮した仕様</td><td class="r">3〜5</td></tr>
+          <tr><td>柵を引かない区間の運用ルール案</td><td class="r">2〜3</td></tr>
+          <tr><td>北こぶしへの整理と合意形成</td><td class="r">2</td></tr>
+          <tr class="total"><td>小計</td><td class="r">11〜15</td></tr>
+        </table>
+        <p class="note">柵の設計・施工費は別。</p>
+      </div>
+      <div class="box">
+        <h3>財団ヒアリングで分かったこと</h3>
+        <ul>
+          <li>予定地は管理計画上ゾーン4。ヒグマが出れば基本は捕殺。森の部分は3の可能性もあるが最新図は未確認</li>
+          <li>食事の匂いに寄るため、電気柵は前提という見解</li>
+          <li>柵は森側ではなく、遊歩道の出入口やテラスなど利用者側に最低限引くのが現実的</li>
+          <li>柵なしなら、事前レクチャー・スプレー携帯・対応スタッフが必須</li>
+        </ul>
+        <h3 style="margin-top:10px">手元の案</h3>
+        <ul>
+          <li>ラウンジまでは柵つきで誰でも。その先は自己責任かツアー</li>
+          <li>森との境に張るだけなら数百m。北こぶしは柵を望んでいない</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ask"><h3>決めたいこと</h3><p>草木研で受けるか。受けるなら「方針の整理まで」で線を引き、設計・施工は専門業者に渡すか。</p></div>
+  </div>
+</section>
+
+<section class="slide ap">
+  <div class="kicker"><span><b>A-8</b>　領域D 広場の体験設計</span><span class="n"></span></div>
+  <h2>広場は、構想を企画書にするまでを先に切り出す</h2>
+  <div class="body">
+    <div class="cols wide-l small">
+      <div>
+        <h3>タスクと工数（仮・人日）</h3>
+        <table>
+          <tr><td>広場の使い方の定義（いつから、誰が、何を）</td><td class="r">2〜3</td></tr>
+          <tr><td>3つの大きさ別のプログラム案</td><td class="r">3〜4</td></tr>
+          <tr><td>祭りの構想（座組、時期、概算）</td><td class="r">2〜3</td></tr>
+          <tr><td>北こぶしへの提案資料</td><td class="r">1〜2</td></tr>
+          <tr class="total"><td>小計</td><td class="r">8〜12</td></tr>
+        </table>
+        <p class="note">実施（制作、出演、当日運営）は構想の後に別見積もり。</p>
+      </div>
+      <div class="box">
+        <h3>手がかり</h3>
+        <ul>
+          <li>8月の再提案に「この森を代表する象徴的な日」（クマ送りの祭り）は入っている</li>
+          <li>北こぶし：ホテルに気軽な自然体験が足りない。深いものはガイドに任せる</li>
+          <li>「ヒグマの晩餐会」には好反応</li>
+          <li>知床財団は毎年春先に供養をしており、猟友会も供養祭をしている</li>
+          <li>参道は現状のままでよい前提</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide ap">
+  <div class="kicker"><span><b>A-9</b>　領域E・F</span><span class="n"></span></div>
+  <h2>フードは与件メモだけ。PRは発信ロードマップまで</h2>
+  <div class="body">
+    <div class="cols small">
+      <div class="box">
+        <h3>E　フード・提供物・内装（仮・人日）</h3>
+        <table>
+          <tr><td>建築向けの与件メモ（厨房の規模、提供の形式、席数の考え方）</td><td class="r">1〜2</td></tr>
+          <tr class="total"><td>小計</td><td class="r">1〜2</td></tr>
+        </table>
+        <p class="note">提供物の企画・制作はラウンジ完成後。当初のフェーズ3（85万円）が金額の目安。</p>
+      </div>
+      <div class="box">
+        <h3>F　コミュニケーション（仮・人日）</h3>
+        <table>
+          <tr><td>発信ロードマップ 1枚</td><td class="r">2〜3</td></tr>
+          <tr><td>地元向けの説明方針</td><td class="r">1〜2</td></tr>
+          <tr class="total"><td>小計</td><td class="r">3〜5</td></tr>
+        </table>
+        <p class="note">リリースやメディア対応の実施は別見積もり。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide ap">
+  <div class="kicker"><span><b>A-10</b>　領域G 進行（横断）</span><span class="n"></span></div>
+  <h2>進行は、設計期間の10ヶ月に月1〜1.5日を置く</h2>
+  <div class="body">
+    <div class="cols wide-l small">
+      <div>
+        <h3>タスクと工数（仮・人日）</h3>
+        <table>
+          <tr><td>建築チーム・北こぶしとの定例（月1回、10ヶ月）</td><td class="r">6〜9</td></tr>
+          <tr><td>関係者間の情報共有と記録</td><td class="r">2〜3</td></tr>
+          <tr><td>見積もり・契約の更新</td><td class="r">2〜3</td></tr>
+          <tr class="total"><td>小計</td><td class="r">10〜15</td></tr>
+        </table>
+      </div>
+      <div class="box">
+        <h3>前提</h3>
+        <ul>
+          <li>設計は約10ヶ月（基本設計 約3ヶ月、実施設計、見積もり調整 約3ヶ月）</li>
+          <li>武田事務所との連絡は、草木研から直接でよい</li>
+          <li>現地打合せに行く場合の旅費は別</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide ap tight">
+  <div class="kicker"><span><b>A-11</b>　費用の電卓</span><span class="n"></span></div>
+  <h2>数字を動かして合計を見る。入れる箱と単価で総額が決まる</h2>
+  <div class="body small">
+    <div class="scroll"><table id="calc">
+      <tr><th>入れる</th><th>領域</th><th>範囲</th><th class="r">最小（人日）</th><th class="r">最大（人日）</th><th class="r">金額（万円）</th></tr>
+      <tr data-k="A"><td><input type="checkbox" checked></td><td><b>A</b> 森の植生</td><td>伐採後の方針、試験植栽、初年度の立ち会い</td><td class="r"><input type="number" class="mn" value="13" min="0" step="0.5"></td><td class="r"><input type="number" class="mx" value="20" min="0" step="0.5"></td><td class="r amt">―</td></tr>
+      <tr data-k="B"><td><input type="checkbox" checked></td><td><b>B</b> ランドスケープ</td><td>与件整理、植栽コンセプト、設計同席</td><td class="r"><input type="number" class="mn" value="11" min="0" step="0.5"></td><td class="r"><input type="number" class="mx" value="17" min="0" step="0.5"></td><td class="r amt">―</td></tr>
+      <tr data-k="C"><td><input type="checkbox" checked></td><td><b>C</b> 安全と調整</td><td>ヒアリング、柵ライン案と概算、運用ルール</td><td class="r"><input type="number" class="mn" value="11" min="0" step="0.5"></td><td class="r"><input type="number" class="mx" value="15" min="0" step="0.5"></td><td class="r amt">―</td></tr>
+      <tr data-k="D"><td><input type="checkbox"></td><td><b>D</b> 広場の体験設計</td><td>構想を企画書にするまで</td><td class="r"><input type="number" class="mn" value="8" min="0" step="0.5"></td><td class="r"><input type="number" class="mx" value="12" min="0" step="0.5"></td><td class="r amt">―</td></tr>
+      <tr data-k="E"><td><input type="checkbox"></td><td><b>E</b> フード・提供物</td><td>建築向けの与件メモだけ</td><td class="r"><input type="number" class="mn" value="1" min="0" step="0.5"></td><td class="r"><input type="number" class="mx" value="2" min="0" step="0.5"></td><td class="r amt">―</td></tr>
+      <tr data-k="F"><td><input type="checkbox"></td><td><b>F</b> コミュニケーション</td><td>発信ロードマップ、地元向け方針</td><td class="r"><input type="number" class="mn" value="3" min="0" step="0.5"></td><td class="r"><input type="number" class="mx" value="5" min="0" step="0.5"></td><td class="r amt">―</td></tr>
+      <tr data-k="G"><td><input type="checkbox" checked></td><td><b>G</b> 進行（横断）</td><td>設計期間10ヶ月の定例と束ね（月1〜1.5日）</td><td class="r"><input type="number" class="mn" value="10" min="0" step="0.5"></td><td class="r"><input type="number" class="mx" value="15" min="0" step="0.5"></td><td class="r amt">―</td></tr>
+    </table></div>
+    <p style="margin-top:12px">単価 <input type="number" id="unit" value="25" min="0" step="1"> 万円／人日　　LP <input type="number" id="lp" value="30" min="0" step="5"> 万円（別建て）</p>
+    <div class="result">
+      <div class="box"><span class="sub">工数</span><b id="oDays">―</b></div>
+      <div class="box"><span class="sub">金額（LP別）</span><b id="oYen">―</b></div>
+      <div class="box"><span class="sub">LP込み</span><b id="oAll">―</b></div>
+    </div>
+    <p class="note">工数は添野の仮置き。単価の初期値は過去の稼働表（3.1万円／時×8時間）から。旅費・実費・外注（高野LP、柵、苗、イラスト）は含まない。参考：当初見積もりはフェーズ2が425〜475万円、フェーズ3が85万円。入力はこの端末に保存される。</p>
+  </div>
+</section>
+
+<section class="slide ap">
+  <div class="kicker"><span><b>A-12</b>　含まれない費用</span><span class="n"></span></div>
+  <h2>外注と実費は別。金額が分かっているのは絵とLPだけ</h2>
+  <div class="body small">
+    <div><table>
+      <tr><th>項目</th><th>扱い</th><th>金額</th></tr>
+      <tr><td>イラスト制作（遠藤さん）</td><td>現行スコープ</td><td>約40万円（11/5時点の認識）</td></tr>
+      <tr><td>LP</td><td>追加見積もり</td><td>30万円前後（仮）</td></tr>
+      <tr><td>高野LPの設計料</td><td>発注者しだい</td><td>未取得</td></tr>
+      <tr><td>電気柵の設計・施工</td><td>北こぶし負担の想定</td><td>未取得（森との境だけなら数百m）</td></tr>
+      <tr><td>苗、植栽作業、鹿よけ</td><td>北こぶし負担の想定</td><td>未取得（組合の植林に乗せれば最小）</td></tr>
+      <tr><td>専門家への謝礼</td><td>実費</td><td>未取得</td></tr>
+      <tr><td>祭り・プログラムの実施</td><td>構想の後に別見積もり</td><td>―</td></tr>
+      <tr><td>旅費交通費</td><td>実費（当初見積もりと同じ扱い）</td><td>―</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section class="slide ap">
+  <div class="kicker"><span><b>A-13</b>　見積もりの出し方</span><span class="n"></span></div>
+  <h2>一括で出さず、建築案の節目に合わせて段階で出す案を推す</h2>
+  <div class="body">
+    <div class="cols c3 small">
+      <div class="box line">
+        <h3>A　一括</h3>
+        <p>1/29の建築案プレゼンに合わせ、全領域をまとめて提示する。</p>
+        <p class="sub">全体像は伝わる。総額が大きく見え、森に費用をかけたくない意向とぶつかる。</p>
+      </div>
+      <div class="box">
+        <h3>B　段階（推奨）</h3>
+        <p><b>いま</b>：LP<br><b>1/29の後</b>：A・B・C と進行<br><b>別建て</b>：D・F は構想だけ</p>
+        <p class="sub">建築案で前提が動くので、固まった順に小さく出す。</p>
+      </div>
+      <div class="box line">
+        <h3>C　月額の伴走</h3>
+        <p>設計期間の10ヶ月に合わせた定額＋個別のスポット。</p>
+        <p class="sub">調整ごとが読めない領域（B・C）に合う。成果物が見えにくい。</p>
+      </div>
+    </div>
+    <div class="ask"><h3>決めたいこと</h3><p>A／B／C のどれで出すか。最初の提示を1/29の前にするか後にするか。</p></div>
+  </div>
+</section>
+
+</main>
+<script>
+(function(){
+  var KEY='shiretoko-next-calc-v1';
+  var rows=[].slice.call(document.querySelectorAll('#calc tr[data-k]'));
+  var unit=document.getElementById('unit'), lp=document.getElementById('lp');
+  function num(el){ var v=parseFloat(el.value); return isNaN(v)?0:v; }
+  function fmt(n){ return (Math.round(n*10)/10).toLocaleString('ja-JP'); }
+  function load(){
+    try{
+      var s=JSON.parse(localStorage.getItem(KEY)||'null'); if(!s) return;
+      rows.forEach(function(r){ var d=s.rows&&s.rows[r.dataset.k]; if(!d) return;
+        r.querySelector('input[type=checkbox]').checked=!!d.on;
+        r.querySelector('.mn').value=d.mn; r.querySelector('.mx').value=d.mx; });
+      if(s.unit!=null) unit.value=s.unit; if(s.lp!=null) lp.value=s.lp;
+    }catch(e){}
+  }
+  function calc(){
+    var mn=0,mx=0,s={rows:{},unit:unit.value,lp:lp.value};
+    rows.forEach(function(r){
+      var on=r.querySelector('input[type=checkbox]').checked, a=num(r.querySelector('.mn')), b=num(r.querySelector('.mx'));
+      s.rows[r.dataset.k]={on:on,mn:a,mx:b}; r.style.opacity=on?1:.45; if(on){mn+=a;mx+=b;}
+      var c=r.querySelector('.amt'); if(c) c.textContent=fmt(a*num(unit))+'〜'+fmt(b*num(unit));
+    });
+    var u=num(unit), l=num(lp);
+    document.getElementById('oDays').textContent=fmt(mn)+'〜'+fmt(mx)+' 人日';
+    document.getElementById('oYen').textContent=fmt(mn*u)+'〜'+fmt(mx*u)+' 万円';
+    document.getElementById('oAll').textContent=fmt(mn*u+l)+'〜'+fmt(mx*u+l)+' 万円';
+    try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){}
+  }
+  load(); document.addEventListener('input',calc); document.addEventListener('change',calc); calc();
+})();
+</script>
+</body>
+</html>
